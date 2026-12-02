@@ -83,6 +83,14 @@ final class Rank_Math_Overrides {
 			return $args;
 		}
 
+		// Polylang's own taxonomies are queried while resolving the target language
+		// (get_term_by() in Url_Helper): filtering them would call get_target_language()
+		// again and recurse until memory is exhausted.
+		$taxonomies = isset( $args['taxonomy'] ) ? (array) $args['taxonomy'] : [];
+		if ( array_intersect( $taxonomies, [ 'language', 'term_language' ] ) ) {
+			return $args;
+		}
+
 		$args['lang'] = $this->urls->get_target_language();
 
 		return $args;
