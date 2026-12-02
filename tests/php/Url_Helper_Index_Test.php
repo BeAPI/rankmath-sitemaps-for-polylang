@@ -62,6 +62,22 @@ final class Url_Helper_Index_Test extends TestCase {
 		$this->assertSame( '', $this->urls->detect_sitemap_language_from_request() );
 	}
 
+	public function test_detect_sitemap_language_ignores_subdirectory_site_path(): void {
+		$GLOBALS['rmsp_test_home_url']             = 'https://example.com/es/';
+		$GLOBALS['rmsp_test_language_terms']['es'] = true;
+		$_SERVER['REQUEST_URI']                    = '/es/product-sitemap.xml';
+
+		$this->assertSame( '', $this->urls->detect_sitemap_language_from_request() );
+	}
+
+	public function test_detect_sitemap_language_with_prefix_on_subdirectory_site(): void {
+		$GLOBALS['rmsp_test_home_url']             = 'https://example.com/es/';
+		$GLOBALS['rmsp_test_language_terms']['en'] = true;
+		$_SERVER['REQUEST_URI']                    = '/es/en/product-sitemap2.xml';
+
+		$this->assertSame( 'en', $this->urls->detect_sitemap_language_from_request() );
+	}
+
 	public function test_get_request_language_slug_prefers_query_var(): void {
 		$GLOBALS['rmsp_test_query_vars']['rm_sitemap_lang'] = 'fr';
 		$GLOBALS['rmsp_test_language_terms']['en']          = true;
