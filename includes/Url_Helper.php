@@ -239,6 +239,8 @@ final class Url_Helper {
 	 * - `/en/post-sitemap2.xml` → `'en'`
 	 * - `/post-sitemap.xml` → `''` (no language segment)
 	 * - `/blog/post-sitemap.xml` → `''` when `blog` is not a language term
+	 * - `/es/post-sitemap.xml` on a sub-directory site whose home is `/es/` → `''`
+	 *   (the site path is not a language prefix)
 	 */
 	public function detect_sitemap_language_from_request(): string {
 		if ( empty( $_SERVER['REQUEST_URI'] ) || ! is_string( $_SERVER['REQUEST_URI'] ) ) {
@@ -246,6 +248,13 @@ final class Url_Helper {
 		}
 
 		$path = wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH );
+
+		// Match relative to home: on a sub-directory multisite site (e.g. `/es/`), the site
+		// path must not be mistaken for a language prefix.
+		$home_path = untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
+		if ( is_string( $path ) && '' !== $home_path && str_starts_with( $path, $home_path . '/' ) ) {
+			$path = substr( $path, strlen( $home_path ) );
+		}
 
 		if ( ! is_string( $path ) || ! preg_match( '#/([a-z0-9_-]+)/([^/]+?)-sitemap([0-9]+)?\.xml$#i', $path, $matches ) ) {
 			return '';

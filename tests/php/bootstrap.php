@@ -36,6 +36,9 @@ $GLOBALS['rmsp_test_query_vars'] = [];
 /** @var array<string, bool> */
 $GLOBALS['rmsp_test_language_terms'] = [];
 
+/** @var string */
+$GLOBALS['rmsp_test_home_url'] = 'https://example.com/';
+
 /**
  * Resets stubbed WordPress state between tests.
  */
@@ -43,7 +46,28 @@ function rmsp_test_reset_state(): void {
 	$GLOBALS['rmsp_test_options']        = [];
 	$GLOBALS['rmsp_test_query_vars']     = [];
 	$GLOBALS['rmsp_test_language_terms'] = [];
+	$GLOBALS['rmsp_test_home_url']       = 'https://example.com/';
 	$_SERVER['REQUEST_URI']              = '';
+}
+
+if ( ! function_exists( 'home_url' ) ) {
+	/**
+	 * @param string $path Path relative to the home URL.
+	 * @return string
+	 */
+	function home_url( $path = '' ) {
+		return rtrim( $GLOBALS['rmsp_test_home_url'], '/' ) . '/' . ltrim( (string) $path, '/' );
+	}
+}
+
+if ( ! function_exists( 'untrailingslashit' ) ) {
+	/**
+	 * @param string $value Value.
+	 * @return string
+	 */
+	function untrailingslashit( $value ) {
+		return rtrim( (string) $value, '/\\' );
+	}
 }
 
 if ( ! function_exists( 'wp_parse_url' ) ) {
