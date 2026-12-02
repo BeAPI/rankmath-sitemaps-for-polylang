@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+* Fix infinite recursion on sub-directory multisite sites when detecting the sitemap language.
+
 ## 1.1.1
 
 * Cleanup README.md.
